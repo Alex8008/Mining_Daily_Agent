@@ -23,8 +23,8 @@
 | `main.py` | FastAPI 应用入口，uvicorn 启动 | ✅ 已完成 |
 | `config.py` | pydantic-settings 加载环境变量 | ✅ 已完成 |
 | `models/schemas.py` | 全部 Pydantic 数据模型 | ✅ 已完成 |
-| `agent/app.py` | FastAPI 路由: POST /brief, GET /health | ✅ /health 已实现, /brief 返回 501 |
-| `agent/graph.py` | LangGraph StateGraph: plan→gather→summarize | ⬜ 骨架 |
+| `agent/app.py` | FastAPI 路由: POST /brief, GET /health | ✅ 已实现 |
+| `agent/graph.py` | LangGraph StateGraph: plan→gather→summarize | ✅ 已实现 |
 | `servers/mining_news_server.py` | MCP Server: search + fetch_article | ✅ 已实现 |
 | `servers/mineral_pdf_server.py` | MCP Server: extract_resources | ✅ 已实现 |
 | `servers/lme_price_server.py` | MCP Server: get_price + get_trend | ✅ 已实现 |
@@ -37,11 +37,14 @@
 | `Dockerfile` | 多阶段镜像，CMD 区分 4 个服务 | ✅ 已完成 |
 | `docker-compose.yml` | 编排 4 个服务 + mcp-net 内网 | ✅ 已完成 |
 | `data/prices_mock.csv` | 价格 mock 数据 (Cu/Ni/Li/Zn 各 10 天) | ✅ 已完成 |
+| `mcp-config.json` | Claude Desktop / Cursor 接入配置 (mcp-remote) | ✅ 已完成 |
+| `RUN.md` | 5 分钟启动指南 + 验证步骤 | ✅ 已完成 |
+| `tests/test_smoke.py` | 冒烟测试 (mock 端到端 + config 校验) | ✅ 已完成 |
 
 ## API 清单
 | 方法 | 路径 | 功能 | 状态 |
 |---|---|---|---|
-| POST | `/brief` | 生成矿权日报简报 | ⬜ 未实现 |
+| POST | `/brief` | 生成矿权日报简报 | ✅ 已实现 |
 | GET | `/health` | 健康检查 (含 MCP 连通性) | ✅ 已实现 |
 
 ## MCP Tools 清单
@@ -71,5 +74,5 @@
 - [x] 项目初始化：配置文件、数据模型、测试套件、骨架代码
 - [x] 模块 1：Docker 基础设施 (pyproject.toml + Dockerfile + docker-compose.yml + .env.example + /health)
 - [x] 模块 2：3 个 MCP Server 实现 (mining-news / mineral-pdf / lme-price + mock CSV)
-- [ ] 模块 3：Agent 编排 (LangGraph)
-- [ ] 模块 4：交付收尾 (mcp-config.json + RUN.md + 冒烟测试)
+- [x] 模块 3：Agent 编排 (LangGraph StateGraph: plan→gather→summarize + /brief 端到端)
+- [x] 模块 4：交付收尾 (mcp-config.json + RUN.md + 冒烟测试) ✅ 全部完成

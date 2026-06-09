@@ -1,5 +1,7 @@
 """Agent FastAPI 入口：POST /brief, GET /health"""
+import asyncio
 import logging
+from datetime import datetime, timezone
 
 import httpx
 from fastapi import FastAPI
@@ -7,10 +9,12 @@ from fastapi.responses import JSONResponse
 
 from config import settings
 from models.schemas import (
+    BriefData,
     BriefRequest,
     BriefResponse,
     HealthData,
     HealthResponse,
+    Source,
 )
 
 logging.basicConfig(
@@ -45,18 +49,58 @@ async def _check_mcp(name: str, url: str) -> tuple[str, bool]:
 @app.post("/brief", response_model=BriefResponse)
 async def generate_brief(request: BriefRequest) -> JSONResponse:
     """生成矿权日报简报。"""
-    return JSONResponse(
-        status_code=501,
-        content={"code": 501, "data": None, "message": "not implemented"},
-    )
+    try:
+        from agent.graph import build_graph
+
+        graph = build_graph()
+        initial_state = {
+            "query": request.query,
+            "days": request.days,
+            "plan": {},
+            "news_results": [],
+            "resource_results": [],
+            "price_results": [],
+            "sources": [],
+            "markdown": "",
+        }
+
+        result = await graph.ainvoke(initial_state)
+
+        sources = []
+        for s in result.get("sources", []):
+            try:
+                sources.append(Source(
+                    title=s.get("title", ""),
+                    url=s.get("url", "https://example.com"),
+                    type=s.get("type", "news"),
+                ))
+            except Exception:
+                pass
+
+        response = BriefResponse(
+            code=200,
+            data=BriefData(
+                query=request.query,
+                markdown=result.get("markdown", ""),
+                sources=sources,
+                generated_at=datetime.now(tz=timezone.utc),
+            ),
+            message="success",
+        )
+        return JSONResponse(status_code=200, content=response.model_dump(mode="json"))
+
+    except Exception as e:
+        logger.exception("Brief generation failed")
+        return JSONResponse(
+            status_code=500,
+            content={"code": 500, "data": None, "message": str(e)},
+        )
 
 
 @app.get("/health", response_model=HealthResponse)
 async def health_check() -> JSONResponse:
     """健康检查，含 MCP server 连通性检测。"""
     try:
-        import asyncio
-
         results = await asyncio.gather(
             *[_check_mcp(name, url) for name, url in MCP_SERVERS.items()]
         )
