@@ -44,3 +44,6 @@ htmlcov/
 coverage.xml
 
 data/pdfs/*.pdf
+
+prompts/
+TROUBLESHOOTING.md
