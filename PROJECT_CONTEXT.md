@@ -69,6 +69,8 @@
 | 问题 | 根因 | 修复 |
 |---|---|---|
 | `pip install` 依赖冲突 | `uvicorn[standard]` 的 `watchfiles` extra 与其他包版本冲突 | `requirements.txt` 去掉 `[standard]`，改为 `uvicorn>=0.34.0` |
+| `module 'servers' has no attribute` + `module 'agent' has no attribute 'graph'` | 模块级 import 会拉起整个 server 依赖链（feedparser 等），而 pytest 使用 anaconda Python 缺少这些包 | `agent/graph.py` 改为 wrapper 函数 + lazy import（`_call_news_search` 等），测试 patch 这些 wrapper |
+| `No module named 'langchain_openai'` / `No module named 'feedparser'` | pytest 使用 anaconda base Python 而非 .venv（日志显示 `/Users/alex/anaconda3/bin/python`） | 全部外部依赖改为 lazy import；用户需 `deactivate && source .venv/bin/activate && pip install -r requirements.txt` 或用 `.venv/bin/pytest` |
 
 ## 开发进度
 - [x] 项目初始化：配置文件、数据模型、测试套件、骨架代码

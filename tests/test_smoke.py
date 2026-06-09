@@ -126,11 +126,11 @@ class TestBriefE2EMock:
 
         mock_llm_instance.ainvoke = AsyncMock(side_effect=side_effect)
 
-        with patch("servers.mining_news_server.search", mock_news), \
-             patch("servers.mining_news_server.fetch_article", mock_fetch), \
-             patch("servers.mineral_pdf_server.extract_resources", mock_extract), \
-             patch("servers.lme_price_server.get_price", mock_get_price), \
-             patch("servers.lme_price_server.get_trend", mock_get_trend), \
+        with patch("agent.graph._call_news_search", mock_news), \
+             patch("agent.graph._call_fetch_article", mock_fetch), \
+             patch("agent.graph._call_extract_resources", mock_extract), \
+             patch("agent.graph._call_get_price", mock_get_price), \
+             patch("agent.graph._call_get_trend", mock_get_trend), \
              patch("agent.graph._get_llm", return_value=mock_llm_instance):
 
             async with async_client as client:
@@ -172,11 +172,11 @@ class TestBriefE2EMock:
 
         mock_llm_instance.ainvoke = AsyncMock(side_effect=side_effect)
 
-        with patch("servers.mining_news_server.search", mock_news), \
-             patch("servers.mining_news_server.fetch_article", AsyncMock()), \
-             patch("servers.mineral_pdf_server.extract_resources", mock_extract), \
-             patch("servers.lme_price_server.get_price", mock_get_price), \
-             patch("servers.lme_price_server.get_trend", mock_get_trend), \
+        with patch("agent.graph._call_news_search", mock_news), \
+             patch("agent.graph._call_fetch_article", AsyncMock()), \
+             patch("agent.graph._call_extract_resources", mock_extract), \
+             patch("agent.graph._call_get_price", mock_get_price), \
+             patch("agent.graph._call_get_trend", mock_get_trend), \
              patch("agent.graph._get_llm", return_value=mock_llm_instance):
 
             async with async_client as client:

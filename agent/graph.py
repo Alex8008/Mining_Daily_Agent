@@ -1,11 +1,11 @@
 """Agent LangGraph 编排：plan → gather → summarize"""
 import asyncio
+import glob
 import json
 import logging
+import os
 from datetime import datetime, timezone
 from typing import Any, TypedDict
-
-from langchain_openai import ChatOpenAI
 
 from config import settings
 
@@ -23,7 +23,8 @@ class AgentState(TypedDict, total=False):
     markdown: str
 
 
-def _get_llm() -> ChatOpenAI:
+def _get_llm():
+    from langchain_openai import ChatOpenAI
     return ChatOpenAI(
         model=settings.deepseek_model,
         api_key=settings.deepseek_api_key,
@@ -31,6 +32,31 @@ def _get_llm() -> ChatOpenAI:
         temperature=0.3,
         max_tokens=4096,
     )
+
+
+async def _call_news_search(query: str, days: int) -> dict:
+    from servers.mining_news_server import search
+    return await search(query=query, days=days)
+
+
+async def _call_fetch_article(url: str) -> dict:
+    from servers.mining_news_server import fetch_article
+    return await fetch_article(url=url)
+
+
+async def _call_extract_resources(pdf_url: str) -> dict:
+    from servers.mineral_pdf_server import extract_resources
+    return await extract_resources(pdf_url=pdf_url)
+
+
+async def _call_get_price(commodity: str, date: str = "") -> dict:
+    from servers.lme_price_server import get_price
+    return await get_price(commodity=commodity, date=date)
+
+
+async def _call_get_trend(commodity: str, days: int = 30) -> dict:
+    from servers.lme_price_server import get_trend
+    return await get_trend(commodity=commodity, days=days)
 
 
 PLAN_PROMPT = """你是一个矿业信息分析助手。请分析用户的查询，提取以下信息并以 JSON 格式返回：
@@ -140,13 +166,12 @@ async def gather_node(state: AgentState) -> dict:
     async def fetch_news():
         nonlocal news_results, sources
         try:
-            from servers.mining_news_server import search, fetch_article
-            result = await search(query=search_query, days=days)
+            result = await _call_news_search(query=search_query, days=days)
             items = result.get("items", [])
             news_results = items[:10]
             for item in news_results[:3]:
                 if item.get("url"):
-                    article = await fetch_article(url=item["url"])
+                    article = await _call_fetch_article(url=item["url"])
                     if article.get("text"):
                         item["full_text"] = article["text"][:2000]
                     sources.append({
@@ -160,13 +185,10 @@ async def gather_node(state: AgentState) -> dict:
     async def fetch_resources():
         nonlocal resource_results, sources
         try:
-            from servers.mineral_pdf_server import extract_resources
-            import glob
-            import os
             pdf_dir = os.path.join(os.path.dirname(os.path.dirname(__file__)), "data", "pdfs")
             pdf_files = glob.glob(os.path.join(pdf_dir, "*.pdf"))
             for pdf_path in pdf_files:
-                result = await extract_resources(pdf_url=pdf_path)
+                result = await _call_extract_resources(pdf_url=pdf_path)
                 estimates = result.get("estimates", [])
                 if estimates:
                     resource_results.extend(estimates)
@@ -181,9 +203,8 @@ async def gather_node(state: AgentState) -> dict:
     async def fetch_prices():
         nonlocal price_results, sources
         try:
-            from servers.lme_price_server import get_price, get_trend
             target_commodity = commodity or "Li"
-            price_result = await get_price(commodity=target_commodity)
+            price_result = await _call_get_price(commodity=target_commodity)
             if price_result.get("price") is not None:
                 price_results.append(price_result)
                 sources.append({
@@ -191,7 +212,7 @@ async def gather_node(state: AgentState) -> dict:
                     "url": f"https://finance.yahoo.com/quote/{target_commodity}",
                     "type": "price",
                 })
-            trend_result = await get_trend(commodity=target_commodity, days=days)
+            trend_result = await _call_get_trend(commodity=target_commodity, days=days)
             if trend_result.get("points"):
                 price_results.append({"trend": trend_result})
         except Exception as e:
