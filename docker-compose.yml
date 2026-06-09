@@ -1,0 +1,54 @@
+services:
+  mining-news-mcp:
+    build:
+      context: .
+      target: mining-news-mcp
+    ports:
+      - "8101:8101"
+    env_file: .env
+    networks:
+      - mcp-net
+    restart: unless-stopped
+
+  mineral-pdf-mcp:
+    build:
+      context: .
+      target: mineral-pdf-mcp
+    ports:
+      - "8102:8102"
+    env_file: .env
+    volumes:
+      - ./data/pdfs:/app/data/pdfs:ro
+    networks:
+      - mcp-net
+    restart: unless-stopped
+
+  lme-price-mcp:
+    build:
+      context: .
+      target: lme-price-mcp
+    ports:
+      - "8103:8103"
+    env_file: .env
+    networks:
+      - mcp-net
+    restart: unless-stopped
+
+  agent:
+    build:
+      context: .
+      target: agent
+    ports:
+      - "8000:8000"
+    env_file: .env
+    depends_on:
+      - mining-news-mcp
+      - mineral-pdf-mcp
+      - lme-price-mcp
+    networks:
+      - mcp-net
+    restart: unless-stopped
+
+networks:
+  mcp-net:
+    driver: bridge
