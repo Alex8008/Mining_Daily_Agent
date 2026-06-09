@@ -1,0 +1,25 @@
+{
+  "mcpServers": {
+    "mining-news-mcp": {
+      "command": "npx",
+      "args": [
+        "mcp-remote",
+        "http://localhost:8101/mcp"
+      ]
+    },
+    "mineral-pdf-mcp": {
+      "command": "npx",
+      "args": [
+        "mcp-remote",
+        "http://localhost:8102/mcp"
+      ]
+    },
+    "lme-price-mcp": {
+      "command": "npx",
+      "args": [
+        "mcp-remote",
+        "http://localhost:8103/mcp"
+      ]
+    }
+  }
+}
