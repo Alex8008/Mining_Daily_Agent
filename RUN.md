@@ -52,7 +52,7 @@ curl -X POST http://localhost:8000/brief \
 ```bash
 python -m venv .venv
 source .venv/bin/activate
-pip install -r requirements.txt
+pip install -r requirements.txt -i https://pypi.tuna.tsinghua.edu.cn/simple --trusted-host pypi.tuna.tsinghua.edu.cn
 
 # 分别启动 3 个 MCP server（各开一个终端）
 python servers/mining_news_server.py    # :8101
