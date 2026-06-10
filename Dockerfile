@@ -2,13 +2,17 @@ FROM python:3.12-slim AS base
 
 WORKDIR /app
 
-COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt \
-    -i https://pypi.tuna.tsinghua.edu.cn/simple \
-    --trusted-host pypi.tuna.tsinghua.edu.cn
+COPY requirements.txt pip_install.sh ./
+
+
+RUN pip install --no-cache-dir --retries 3 --timeout 30 --upgrade pip \
+ && chmod +x pip_install.sh \
+ && ./pip_install.sh \
+ && rm pip_install.sh
 
 
 COPY . .
+
 
 ENV PYTHONUNBUFFERED=1
 ENV PYTHONDONTWRITEBYTECODE=1
